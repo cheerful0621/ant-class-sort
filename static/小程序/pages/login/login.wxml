@@ -1,0 +1,56 @@
+<navigation-bar title="登录" back="{{false}}" color="black" background="#FFF"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="page">
+    <view class="header">
+      <view class="title">欢迎回来</view>
+      <view class="subtitle">请使用账号密码登录</view>
+    </view>
+
+    <view class="card">
+      <view class="field">
+        <view class="label">账号</view>
+        <input
+          class="input"
+          placeholder="请输入用户名"
+          value="{{account}}"
+          maxlength="64"
+          bindinput="onAccountInput"
+          confirm-type="next"
+        />
+      </view>
+
+      <view class="field">
+        <view class="label">密码</view>
+        <view class="passwordRow">
+          <input
+            class="input passwordInput"
+            placeholder="请输入密码"
+            value="{{password}}"
+            password="{{!showPassword}}"
+            maxlength="64"
+            bindinput="onPasswordInput"
+            confirm-type="done"
+            bindconfirm="onSubmit"
+          />
+          <button class="ghostBtn" size="mini" bindtap="toggleShowPassword">
+            {{showPassword ? '隐藏' : '显示'}}
+          </button>
+        </view>
+      </view>
+
+      <view class="row">
+        <view class="link" bindtap="onForgotPassword">忘记密码</view>
+      </view>
+
+      <button
+        class="primaryBtn"
+        loading="{{loading}}"
+        disabled="{{loading}}"
+        bindtap="onSubmit"
+      >
+        登录
+      </button>
+    </view>
+  </view>
+</scroll-view>

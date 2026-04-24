@@ -1,0 +1,103 @@
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f6f7fb;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+}
+
+.page {
+  min-height: 100%;
+  padding: 40rpx 32rpx 60rpx;
+  box-sizing: border-box;
+}
+
+.header {
+  padding: 20rpx 8rpx 36rpx;
+}
+
+.title {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: 1rpx;
+}
+
+.subtitle {
+  margin-top: 10rpx;
+  font-size: 28rpx;
+  color: #6b7280;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 28rpx 24rpx;
+  box-shadow: 0 12rpx 40rpx rgba(17, 24, 39, 0.08);
+}
+
+.field + .field {
+  margin-top: 22rpx;
+}
+
+.label {
+  font-size: 24rpx;
+  color: #374151;
+  margin-bottom: 10rpx;
+}
+
+.input {
+  height: 92rpx;
+  padding: 0 22rpx;
+  box-sizing: border-box;
+  border-radius: 18rpx;
+  background: #f3f4f6;
+  font-size: 30rpx;
+  color: #111827;
+}
+
+.passwordRow {
+  display: flex;
+  gap: 16rpx;
+  align-items: center;
+}
+
+.passwordInput {
+  flex: 1;
+}
+
+.ghostBtn {
+  height: 92rpx;
+  line-height: 92rpx;
+  padding: 0 20rpx;
+  border-radius: 18rpx;
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.row {
+  margin-top: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.link {
+  font-size: 26rpx;
+  color: #2563eb;
+}
+
+.primaryBtn {
+  margin-top: 26rpx;
+  height: 96rpx;
+  line-height: 96rpx;
+  border-radius: 20rpx;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 32rpx;
+}

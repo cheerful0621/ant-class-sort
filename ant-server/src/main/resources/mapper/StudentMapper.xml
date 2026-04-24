@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.ant.mapper.StudentMapper">
+
+    <!-- 根据 user_id 更新学生信息 -->
+    <update id="update" parameterType="com.ant.entity.Student">
+        UPDATE students_details
+        <set>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="college_id != null">
+                college_id = #{college_id},
+            </if>
+            <if test="updated_at != null">
+                updated_at = #{updated_at}
+            </if>
+        </set>
+        WHERE user_id = #{user_id}
+    </update>
+
+    <!-- 根据 user_id 删除学生信息 -->
+    <delete id="deleteByUserId" parameterType="java.lang.Integer">
+        DELETE FROM students_details WHERE user_id = #{user_id}
+    </delete>
+
+
+</mapper>

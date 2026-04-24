@@ -1,0 +1,30 @@
+<navigation-bar title="课表查询结果" back="{{true}}" color="black" background="#FFF">
+  <view slot="right" class="navRight">
+    <text class="navUser">{{username || '未登录'}}</text>
+  </view>
+</navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="page">
+    <view class="days">
+      <view class="day" wx:for="{{dayLabels}}" wx:key="*this">{{item}}</view>
+    </view>
+
+    <view class="grid">
+      <view
+        class="cell"
+        wx:for="{{cells}}"
+        wx:key="key"
+        bindtap="onCellTap"
+        data-slot="{{item.slot}}"
+        data-day="{{item.day}}"
+      >
+        <view class="cellTitle" wx:if="{{item.title}}">{{item.title}}</view>
+        <view class="cellSub" wx:if="{{item.sub}}">{{item.sub}}</view>
+        <view class="cellEmpty" wx:if="{{!item.title}}">-</view>
+      </view>
+    </view>
+
+    <view class="footer" wx:if="{{loading}}">加载中...</view>
+  </view>
+</scroll-view>

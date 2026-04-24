@@ -1,0 +1,13 @@
+ant:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    host: localhost
+    port: 3306
+    database: ant-class-sort
+    username: root
+    password: ${YOUR_MYSQL_PASSWORD}
+
+  redis:
+    host: localhost
+    port: 6379
+    database: 0

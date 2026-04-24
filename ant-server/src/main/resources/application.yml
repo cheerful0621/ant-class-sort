@@ -1,0 +1,48 @@
+server:
+  port: 8080
+
+spring:
+  profiles:
+    active: dev
+  main:
+    allow-circular-references: true
+    allow-bean-definition-overriding: true
+  datasource:
+    druid:
+      driver-class-name: ${ant.datasource.driver-class-name}
+      url: jdbc:mysql://${ant.datasource.host}:${ant.datasource.port}/${ant.datasource.database}?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
+      username: ${ant.datasource.username}
+      password: ${ant.datasource.password}
+  redis:
+    host: ${ant.redis.host}
+    port: ${ant.redis.port}
+    database: ${ant.redis.database}
+
+mybatis:
+  #mapper配置文件
+  mapper-locations: classpath:mapper/*.xml  # 指定mapper配置文件xml的位置
+  type-aliases-package: com.ant.entity
+  configuration:
+    #开启驼峰命名
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com:
+      ant:
+        mapper: debug
+        service: info
+        controller: info
+
+ant:
+  jwt:
+    # 设置jwt签名加密时使用的秘钥
+    admin-secret-key: ${JWT_ADMIN_SECRET_KEY}
+    # 设置jwt过期时间
+    admin-ttl: 99999999999
+    # 设置前端传递过来的令牌名称
+    admin-token-name: token
+
+    user-secret-key: ${JWT_USER_SECRET_KEY}
+    user-ttl: 99999999999
+    user-token-name: authentication

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ant.mapper.CourseMapper">
+
+    <!-- 定义基础列名映射 -->
+    <sql id="Base_Column_List">
+        c.course_name as courseName,
+        c.index,
+        c.classroom_name as className,
+        c.teacher_name as teacherName,
+        c.section_end as section_end,
+        c.start_week as startWeek,
+        c.end_week as endWeek,
+        c.weeks_type as weekType
+    </sql>
+
+    <!-- 分页查询用户课程表 -->
+    <select id="pageQuery" parameterType="com.ant.dto.CourseDto" resultType="com.ant.entity.Course">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM course c
+        <!-- 关联用户课程表，确保只查询当前用户的课程 -->
+        INNER JOIN user_course uc ON c.id = uc.course_id
+        WHERE uc.user_id = #{id}
+        <!-- 这里可以根据需要添加其他查询条件 -->
+        <if test="courseName != null and courseName != ''">
+            AND c.course_name LIKE CONCAT('%', #{courseName}, '%')
+        </if>
+        <if test="teacherName != null and teacherName != ''">
+            AND c.teacher_name LIKE CONCAT('%', #{teacherName}, '%')
+        </if>
+        <!-- 排序规则：按星期、节次、开始周排序，这样显示更符合课表顺序 -->
+        ORDER BY
+        c.start_week ASC
+    </select>
+
+</mapper>

@@ -1,0 +1,12 @@
+
+<navigation-bar title="课表" back="{{true}}" color="black" background="#FFF">
+  <view slot="right" class="navRight">
+    <text class="navUser">{{username || '未登录'}}</text>
+  </view>
+</navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="page">
+    <button class="primaryBtn" bindtap="onQueryTimetable">查询课表</button>
+  </view>
+</scroll-view>

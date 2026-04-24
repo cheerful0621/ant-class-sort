@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蚁群算法智能排课系统 - 技术文档</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        
+        .header .subtitle {
+            color: #666;
+            font-size: 1.2em;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .card h3 {
+            color: #764ba2;
+            font-size: 1.3em;
+            margin: 20px 0 10px;
+        }
+        
+        .card p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        .highlight {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        
+        .formula {
+            background: #2d3748;
+            color: #81e6d9;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: "Courier New", monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        
+        .flow-chart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin: 30px 0;
+        }
+        
+        .flow-step {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            text-align: center;
+            width: 300px;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .flow-arrow {
+            font-size: 2em;
+            color: #667eea;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .comparison-table th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+        
+        .comparison-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .comparison-table tr:hover {
+            background: #f5f7fa;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: "Courier New", monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        
+        .code-block .comment {
+            color: #68d391;
+        }
+        
+        .code-block .keyword {
+            color: #f6ad55;
+        }
+        
+        .code-block .string {
+            color: #90cdf4;
+        }
+        
+        .code-block .function {
+            color: #63b3ed;
+        }
+        
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .tag {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        
+        .example-box {
+            background: #f0fff4;
+            border-left: 4px solid #48bb78;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .warning-box {
+            background: #fffaf0;
+            border-left: 4px solid #ed8936;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .info-box {
+            background: #ebf8ff;
+            border-left: 4px solid #4299e1;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .file-structure {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: "Courier New", monospace;
+            margin: 15px 0;
+        }
+        
+        .file-structure .folder {
+            color: #667eea;
+        }
+        
+        .file-structure .file {
+            color: #48bb78;
+            margin-left: 20px;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .grid-item {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .grid-item .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .icon {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+        
+        .question-list {
+            list-style: none;
+        }
+        
+        .question-list li {
+            background: #f7fafc;
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .question-list .q {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .question-list .a {
+            color: #4a5568;
+        }
+        
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🐜 蚁群算法智能排课系统</h1>
+            <p class="subtitle">蚁睿课排智能排课系统 - 核心算法技术文档</p>
+            <p style="color: #999; margin-top: 10px;">版本 1.0 | 2026年3月</p>
+        </div>
+        
+        <!-- 目录 -->
+        <div class="card">
+            <h2>📑 目录</h2>
+            <ol style="padding-left: 20px;">
+                <li><a href="#intro" style="color: #667eea;">一、算法概述</a></li>
+                <li><a href="#principle" style="color: #667eea;">二、蚁群算法原理</a></li>
+                <li><a href="#application" style="color: #667eea;">三、在排课问题中的应用</a></li>
+                <li><a href="#implementation" style="color: #667eea;">四、代码实现详解</a></li>
+                <li><a href="#params" style="color: #667eea;">五、参数配置说明</a></li>
+                <li><a href="#guide" style="color: #667eea;">六、使用指南</a></li>
+                <li><a href="#defense" style="color: #667eea;">七、答辩要点</a></li>
+            </ol>
+        </div>
+        
+        <!-- 一、算法概述 -->
+        <div class="card" id="intro">
+            <h2>一、算法概述</h2>
+            
+            <h3>1.1 什么是蚁群算法？</h3>
+            <div class="info-box">
+                <p><strong>蚁群算法 (Ant Colony Optimization, ACO)</strong> 是一种模拟蚂蚁觅食行为的启发式优化算法。1992年由意大利学者Marco Dorigo提出，灵感来源于蚂蚁在寻找食物过程中发现的最优路径现象。</p>
+            </div>
+            
+            <h3>1.2 核心思想</h3>
+            <p>蚂蚁在寻找食物时会释放一种叫做<strong>信息素</strong>的化学物质。蚂蚁倾向于选择信息素浓度高的路径，而较短路径上的信息素会越积越多，形成正反馈，最终整个蚁群都能找到最优路径。</p>
+            
+            <div class="highlight">
+                <h3>🎯 核心公式</h3>
+                <div class="formula">
+                    // 蚂蚁选择某条路径的概率
+                    P = (τ^α × η^β) / Σ(τ^α × η^β)
+                    
+                    其中：
+                    τ (tau) = 信息素浓度
+                    η (eta) = 启发式信息（距离/质量的倒数）
+                    α = 信息素重要程度因子
+                    β = 启发式信息重要程度因子
+                </div>
+            </div>
+            
+            <h3>1.3 为什么选择蚁群算法做排课？</h3>
+            <table class="comparison-table">
+                <tr>
+                    <th>特点</th>
+                    <th>蚁群算法</th>
+                    <th>传统算法</th>
+                </tr>
+                <tr>
+                    <td>全局搜索能力</td>
+                    <td>⭐⭐⭐⭐⭐ 强</td>
+                    <td>⭐⭐ 一般</td>
+                </tr>
+                <tr>
+                    <td>处理复杂约束</td>
+                    <td>⭐⭐⭐⭐⭐ 优秀</td>
+                    <td>⭐⭐ 困难</td>
+                </tr>
+                <tr>
+                    <td>收敛速度</td>
+                    <td>⭐⭐⭐ 中等</td>
+                    <td>⭐⭐⭐⭐ 快</td>
+                </tr>
+                <tr>
+                    <td>解的质量</td>
+                    <td>⭐⭐⭐⭐⭐ 接近最优</td>
+                    <td>⭐⭐⭐ 一般</td>
+                </tr>
+                <tr>
+                    <td>鲁棒性</td>
+                    <td>⭐⭐⭐⭐⭐ 强</td>
+                    <td>⭐⭐ 一般</td>
+                </tr>
+            </table>
+        </div>
+        
+        <!-- 二、算法原理 -->
+        <div class="card" id="principle">
+            <h2>二、蚁群算法原理</h2>
+            
+            <h3>2.1 蚂蚁觅食的启示</h3>
+            <div class="example-box">
+                <p><strong>🌿 想象一下这个场景：</strong></p>
+                <p>1. 蚂蚁A从蚁巢出发寻找食物，发现了三条可能路径</p>
+                <p>2. 蚂蚁A选择了中间那条路（假设是最优解）</p>
+                <p>3. 返回时，蚂蚁A在走过的路上留下信息素</p>
+                <p>4. 其他蚂蚁闻到信息素后，更倾向于走这条路</p>
+                <p>5. 短路径被走过的次数更多，信息素越来越浓</p>
+                <p>6. 最终所有蚂蚁都选择了最优路径！</p>
+            </div>
+            
+            <h3>2.2 算法的三个核心机制</h3>
+            
+            <div class="grid-2">
+                <div class="grid-item">
+                    <div class="number">1</div>
+                    <h4>信息素初始化</h4>
+                    <p>算法开始时，所有路径的信息素浓度相同，表示"一无所知"</p>
+                </div>
+                <div class="grid-item">
+                    <div class="number">2</div>
+                    <h4>概率选择</h4>
+                    <p>蚂蚁根据信息素浓度和启发式信息按概率选择下一步</p>
+                </div>
+                <div class="grid-item">
+                    <div class="number">3</div>
+                    <h4>信息素更新</h4>
+                    <p>优秀解的路径获得额外信息素，差的路径信息素挥发</p>
+                </div>
+                <div class="grid-item">
+                    <div class="number">4</div>
+                    <h4>迭代搜索</h4>
+                    <p>重复以上过程，直到找到足够好的解或达到最大迭代次数</p>
+                </div>
+            </div>
+            
+            <h3>2.3 信息素更新公式</h3>
+            <div class="formula">
+                // 信息素挥发（每次迭代后）
+                τ_new = τ_old × (1 - ρ)
+                其中 ρ 是挥发系数，通常取 0.3
+                
+                // 信息素增强（找到优质解后）
+                τ_new = τ_old + Δτ
+                其中 Δτ = Q / L
+                Q = 常数（信息素总量）
+                L = 解的路径长度/质量
+            </div>
+            
+            <div class="warning-box">
+                <strong>⚠️ 重要概念：</strong>
+                <ul style="margin-top: 10px; padding-left: 20px;">
+                    <li><strong>正反馈</strong>：好解获得更多关注，形成马太效应</li>
+                    <li><strong>负反馈</strong>：信息素挥发防止早熟收敛</li>
+                    <li><strong>探索与利用的平衡</strong>：既要利用好经验，也要探索新可能</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 三、在排课问题中的应用 -->
+        <div class="card" id="application">
+            <h2>三、在排课问题中的应用</h2>
+            
+            <h3>3.1 排课问题的本质</h3>
+            <p>排课是一个典型的<strong>NP难问题</strong>（Non-deterministic Polynomial hard），指不存在有效算法能在合理时间内找到最优解的问题。</p>
+            
+            <div class="highlight">
+                <h4>排课问题的约束条件：</h4>
+                <div class="tag-list">
+                    <span class="tag">同一班级同一时间只能有一门课</span>
+                    <span class="tag">同一教师同一时间只能教一门课</span>
+                    <span class="tag">同一教室同一时间只能容纳一个班</span>
+                    <span class="tag">教室类型必须匹配（机房、实验室等）</span>
+                    <span class="tag">教室容量必须足够</span>
+                    <span class="tag">课程偏好时间（体育课不排上午等）</span>
+                </div>
+            </div>
+            
+            <h3>3.2 算法模型映射</h3>
+            <table class="comparison-table">
+                <tr>
+                    <th>蚁群算法概念</th>
+                    <th>排课问题中的对应物</th>
+                    <th>说明</th>
+                </tr>
+                <tr>
+                    <td><strong>蚁群 (Ants)</strong></td>
+                    <td>多组候选排课方案</td>
+                    <td>每只蚂蚁代表一套完整的课程表</td>
+                </tr>
+                <tr>
+                    <td><strong>路径 (Path)</strong></td>
+                    <td>课程的时间-教室安排</td>
+                    <td>从课程到时间槽的选择序列</td>
+                </tr>
+                <tr>
+                    <td><strong>城市 (Cities)</strong></td>
+                    <td>需要安排的课程</td>
+                    <td>每只蚂蚁需要"访问"所有课程</td>
+                </tr>
+                <tr>
+                    <td><strong>信息素 (Pheromone)</strong></td>
+                    <td>历史安排的"经验值"</td>
+                    <td>某课程在某时间槽安排的经验好坏</td>
+                </tr>
+                <tr>
+                    <td><strong>距离/启发式信息</strong></td>
+                    <td>安排的合理性评分</td>
+                    <td>容量利用率、时间偏好等</td>
+                </tr>
+                <tr>
+                    <td><strong>适应度 (Fitness)</strong></td>
+                    <td>排课方案的优劣程度</td>
+                    <td>成功安排课程数越多越好</td>
+                </tr>
+            </table>
+            
+            <h3>3.3 排课流程图</h3>
+            <div class="flow-chart">
+                <div class="flow-step">📥 输入数据<br><small>课程、教师、教室、时间槽</small></div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step">🔧 初始化<br><small>设置信息素、创建蚂蚁群</small></div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step">🐜 蚂蚁1构建解<br><small>选择课程→选择时间槽→检查约束</small></div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step">🐜🐜🐜 蚂蚁N构建解<br><small>所有蚂蚁并行构建方案</small></div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step">📊 评估适应度<br><small>计算每只蚂蚁的解质量</small></div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step">✨ 更新信息素<br><small>挥发+增强</small></div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step">🔄 迭代<br><small>重复直到满足停止条件</small></div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-step">🎉 输出最优解<br><small>最佳排课方案</small></div>
+            </div>
+            
+            <h3>3.4 约束处理策略</h3>
+            <div class="info-box">
+                <h4>硬约束（必须满足）：</h4>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>班级时间冲突检测</li>
+                    <li>教师时间冲突检测</li>
+                    <li>教室时间冲突检测</li>
+                    <li>教室类型匹配检查</li>
+                    <li>容量检查</li>
+                </ul>
+            </div>
+            
+            <div class="example-box">
+                <h4>软约束（尽量满足）：</h4>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    <li>时间偏好：上午课程优先上午</li>
+                    <li>容量利用率：70%-100%为佳</li>
+                    <li>分散排课：同一课程不同课时分散</li>
+                    <li>周五下午降低权重</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 四、代码实现详解 -->
+        <div class="card" id="implementation">
+            <h2>四、代码实现详解</h2>
+            
+            <h3>4.1 项目结构</h3>
+            <div class="file-structure">
+                <div class="folder">📁 ant-server/src/main/java/com/ant/antalgorithm/</div>
+                <div class="folder">├── 📁 model/ <span class="comment">// 数据模型</span></div>
+                <div class="file">├── CourseTask.java <span class="comment">// 课程任务</span></div>
+                <div class="file">├── TimeSlot.java <span class="comment">// 时间槽</span></div>
+                <div class="file">├── ClassroomInfo.java <span class="comment">// 教室信息</span></div>
+                <div class="file">└── ScheduleResult.java <span class="comment">// 排课结果</span></div>
+                <div class="folder">├── 📁 core/ <span class="comment">// 核心算法</span></div>
+                <div class="file">├── Ant.java <span class="comment">// 蚂蚁类</span></div>
+                <div class="file">├── PheromoneMatrix.java <span class="comment">// 信息素矩阵</span></div>
+                <div class="file">└── AntColonyConfig.java <span class="comment">// 算法配置</span></div>
+                <div class="folder">├── 📁 constraint/ <span class="comment">// 约束检查</span></div>
+                <div class="file">└── ScheduleConstraintChecker.java</div>
+                <div class="folder">├── 📁 scheduler/ <span class="comment">// 调度器</span></div>
+                <div class="file">└── AntColonyScheduler.java <span class="comment">// 主算法</span></div>
+                <div class="folder">├── 📁 service/ <span class="comment">// 服务层</span></div>
+                <div class="file">├── AutoScheduleService.java</div>
+                <div class="file">└── AutoScheduleServiceImpl.java</div>
+                <div class="folder">└── 📁 controller/ <span class="comment">// 控制器</span></div>
+                <div class="file">└── ScheduleController.java</div>
+            </div>
+            
+            <h3>4.2 核心代码解析</h3>
+            
+            <h4>① 蚂蚁类 - 构建解的过程</h4>
+            <div class="code-block">
+<span class="comment">/**
+ * 蚂蚁选择下一个课程并安排
+ * 这是蚁群算法的核心逻辑
+ */</span>
+<span class="keyword">public void</span> <span class="function">constructSolution</span>() {
+    <span class="comment">// 遍历所有待排课程</span>
+    <span class="keyword">while</span> (!remainingTasks.isEmpty()) {
+        <span class="comment">// 1. 选择下一个要安排的课程</span>
+        CourseTask task = <span class="function">selectNextTask</span>();
+        
+        <span class="comment">// 2. 选择最佳时间槽和教室</span>
+        ScheduleResult result = <span class="function">selectBestPosition</span>(task);
+        
+        <span class="comment">// 3. 检查约束</span>
+        <span class="keyword">if</span> (<span class="function">checkConstraints</span>(result) == null) {
+            <span class="comment">// 4. 添加到路径，更新信息素</span>
+            <span class="function">addToPath</span>(result);
+        }
+    }
+}
+            </div>
+            
+            <h4>② 信息素矩阵 - 经验积累</h4>
+            <div class="code-block">
+<span class="comment">/**
+ * 信息素更新 - 挥发 + 增强
+ */</span>
+<span class="keyword">public void</span> <span class="function">updatePheromones</span>() {
+    <span class="comment">// 1. 挥发所有路径的信息素</span>
+    <span class="keyword">for</span> (entry : pheromoneMatrix) {
+        entry.setValue(entry.getValue() * (1 - evaporationRate));
+    }
+    
+    <span class="comment">// 2. 对优秀解的路径增强信息素</span>
+    <span class="keyword">for</span> (result : bestAnt.path) {
+        deposit = depositFactor * result.fitness;
+        pheromone += deposit;
+    }
+}
+            </div>
+            
+            <h4>③ 概率选择公式</h4>
+            <div class="code-block">
+<span class="comment">/**
+ * 计算选择某时间槽的概率
+ * P = (τ^α × η^β) / Σ(τ^α × η^β)
+ */</span>
+<span class="keyword">private double</span> <span class="function">evaluatePosition</span>(CourseTask task, TimeSlot slot) {
+    <span class="comment">// 获取信息素浓度</span>
+    <span class="keyword">double</span> pheromone = <span class="function">getPheromone</span>(task.id, slot.id);
+    
+    <span class="comment">// 获取启发式信息（容量利用率等）</span>
+    <span class="keyword">double</span> heuristic = <span class="function">calculateHeuristic</span>(task, slot);
+    
+    <span class="comment">// 综合评分</span>
+    <span class="keyword">return</span> Math.<span class="function">pow</span>(pheromone, alpha) * Math.<span class="function">pow</span>(heuristic, beta);
+}
+            </div>
+        </div>
+        
+        <!-- 五、参数配置 -->
+        <div class="card" id="params">
+            <h2>五、参数配置说明</h2>
+            
+            <p>蚁群算法有几个关键参数需要调优：</p>
+            
+            <table class="comparison-table">
+                <tr>
+                    <th>参数</th>
+                    <th>含义</th>
+                    <th>建议值</th>
+                    <th>调整建议</th>
+                </tr>
+                <tr>
+                    <td><strong>antCount</strong></td>
+                    <td>蚂蚁数量</td>
+                    <td>20-30</td>
+                    <td>问题规模大时增加</td>
+                </tr>
+                <tr>
+                    <td><strong>maxIterations</strong></td>
+                    <td>最大迭代次数</td>
+                    <td>100-200</td>
+                    <td>复杂问题增加</td>
+                </tr>
+                <tr>
+                    <td><strong>alpha (α)</strong></td>
+                    <td>信息素重要程度</td>
+                    <td>1.0-2.0</td>
+                    <td>值大 → 依赖经验</td>
+                </tr>
+                <tr>
+                    <td><strong>beta (β)</strong></td>
+                    <td>启发式信息重要程度</td>
+                    <td>2.0-5.0</td>
+                    <td>值大 → 依赖距离</td>
+                </tr>
+                <tr>
+                    <td><strong>evaporationRate (ρ)</strong></td>
+                    <td>信息素挥发系数</td>
+                    <td>0.2-0.5</td>
+                    <td>值大 → 更多探索</td>
+                </tr>
+                <tr>
+                    <td><strong>depositFactor (Q)</strong></td>
+                    <td>信息素增强系数</td>
+                    <td>50-200</td>
+                    <td>影响收敛速度</td>
+                </tr>
+            </table>
+            
+            <div class="highlight">
+                <h3>预设配置</h3>
+                <div class="code-block">
+<span class="comment">// 快速模式 - 适合演示</span>
+config.setAntCount(<span class="string">10</span>);
+config.setMaxIterations(<span class="string">50</span>);
+
+<span class="comment">// 平衡模式 - 一般使用</span>
+config.setAntCount(<span class="string">20</span>);
+config.setMaxIterations(<span class="string">100</span>);
+config.setAlpha(<span class="string">1.0</span>);
+config.setBeta(<span class="string">3.0</span>);
+
+<span class="comment">// 高质量模式 - 大规模问题</span>
+config.setAntCount(<span class="string">30</span>);
+config.setMaxIterations(<span class="string">200</span>);
+                </div>
+            </div>
+        </div>
+        
+        <!-- 六、使用指南 -->
+        <div class="card" id="guide">
+            <h2>六、使用指南</h2>
+            
+            <h3>6.1 API接口</h3>
+            <table class="comparison-table">
+                <tr>
+                    <th>接口</th>
+                    <th>方法</th>
+                    <th>说明</th>
+                </tr>
+                <tr>
+                    <td>/api/schedule/auto</td>
+                    <td>POST</td>
+                    <td>自动排课（单个班级）</td>
+                </tr>
+                <tr>
+                    <td>/api/schedule/batch</td>
+                    <td>POST</td>
+                    <td>批量排课（按学院）</td>
+                </tr>
+                <tr>
+                    <td>/api/schedule/result/{id}</td>
+                    <td>GET</td>
+                    <td>获取排课结果</td>
+                </tr>
+                <tr>
+                    <td>/api/schedule/adjust</td>
+                    <td>PUT</td>
+                    <td>手动调整排课</td>
+                </tr>
+                <tr>
+                    <td>/api/schedule/test</td>
+                    <td>GET</td>
+                    <td>测试算法</td>
+                </tr>
+            </table>
+            
+            <h3>6.2 调用示例</h3>
+            <div class="code-block">
+<span class="comment">// 调用自动排课</span>
+POST /api/schedule/auto?classId=2&collegeId=2
+
+<span class="comment">// 响应示例</span>
+{
+  "code": 1,
+  "msg": "排课成功",
+  "data": {
+    "scheduled": true,
+    "fitnessScore": 125.5,
+    "successCount": 11,
+    "totalTasks": 11
+  }
+}
+            </div>
+        </div>
+        
+        <!-- 七、答辩要点 -->
+        <div class="card" id="defense">
+            <h2>七、答辩要点</h2>
+            
+            <p>以下是答辩时可能被问到的问题及参考答案：</p>
+            
+            <ul class="question-list">
+                <li>
+                    <div class="q">Q1: 为什么要用蚁群算法做排课？</div>
+                    <div class="a">
+                        <strong>答：</strong>排课问题是典型的NP难问题，传统算法难以在合理时间内找到高质量解。
+                        蚁群算法具有全局搜索能力强、不易陷入局部最优的优点，能够有效处理多约束的复杂排课问题。
+                        同时，算法的迭代过程具有自适应性，能够不断优化解的质量。
+                    </div>
+                </li>
+                <li>
+                    <div class="q">Q2: 蚁群算法的核心是什么？</div>
+                    <div class="a">
+                        <strong>答：</strong>核心是"信息素机制"。
+                        信息素模拟了真实蚂蚁的行为，实现了：
+                        1) <strong>经验积累</strong>：好的安排方案会被记住
+                        2) <strong>正反馈</strong>：好方案获得更多关注
+                        3) <strong>负反馈</strong>：信息素挥发避免早熟
+                    </div>
+                </li>
+                <li>
+                    <div class="q">Q3: 算法如何保证约束满足？</div>
+                    <div class="a">
+                        <strong>答：</strong>采用"约束检查+概率选择"机制。
+                        每只蚂蚁在选择时间槽和教室时，会先检查约束（班级冲突、教师冲突、教室冲突等）。
+                        如果不满足约束，该方案不会被选择。
+                        硬约束100%满足，软约束尽量优化。
+                    </div>
+                </li>
+                <li>
+                    <div class="q">Q4: 算法的参数如何调优？</div>
+                    <div class="a">
+                        <strong>答：</strong>主要参数包括：
+                        - 蚂蚁数量：影响搜索广度，一般为问题规模的1-2倍
+                        - 迭代次数：影响搜索深度，需要在效果和时间间平衡
+                        - α和β：平衡信息素经验和启发式信息
+                        - 挥发系数：平衡探索和利用
+                        实际使用时可根据问题规模和硬件条件调整。
+                    </div>
+                </li>
+                <li>
+                    <div class="q">Q5: 算法的时间复杂度是多少？</div>
+                    <div class="a">
+                        <strong>答：</strong>时间复杂度约为 O(I × A × T × C × S)，其中：
+                        - I：迭代次数（通常100）
+                        - A：蚂蚁数量（通常20）
+                        - T：课程数
+                        - C：可用教室数
+                        - S：时间槽数
+                        <br>
+                        对于一般规模的排课问题，在秒级时间内即可得到满意解。
+                    </div>
+                </li>
+                <li>
+                    <div class="q">Q6: 与其他智能算法相比有何优势？</div>
+                    <div class="a">
+                        <strong>答：</strong>相比遗传算法：更易理解，实现简单；
+                        相比粒子群算法：对离散问题更友好；
+                        相比模拟退火：收敛更快，参数更少。
+                        蚁群算法特别适合组合优化问题，且具有分布式、并行化的潜力。
+                    </div>
+                </li>
+            </ul>
+            
+            <h3>7.1 答辩演示建议</h3>
+            <div class="example-box">
+                <ol style="padding-left: 20px;">
+                    <li><strong>原理讲解：</strong>用蚁群觅食的比喻引入，让学生/评委快速理解</li>
+                    <li><strong>流程演示：</strong>展示算法迭代过程，可视化信息素变化</li>
+                    <li><strong>效果展示：</strong>对比手工排课和算法排课的结果</li>
+                    <li><strong>代码解析：</strong>讲解核心类的实现逻辑</li>
+                    <li><strong>参数调优：</strong>展示不同参数下的结果差异</li>
+                </ol>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <div class="card" style="text-align: center; color: #666;">
+            <p>📧 如有问题，请联系项目开发者</p>
+            <p>🐜 蚁睿课排智能排课系统 - 让排课更智能</p>
+            <p style="margin-top: 20px;">
+                <small>Created with ❤️ for 2026 Graduation Thesis Defense</small>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
